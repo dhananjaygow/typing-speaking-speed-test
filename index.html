@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SpeedForge — Typing & Speaking Speed Test</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #2a2a3a;
+    --accent: #00e5ff;
+    --accent2: #ff3cac;
+    --accent3: #7b2fff;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --green: #00ff9d;
+    --yellow: #ffd600;
+    --red: #ff4757;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+ 
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+ 
+  /* BG Grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+ 
+  /* Glow blobs */
+  body::after {
+    content: '';
+    position: fixed;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(123,47,255,0.08) 0%, transparent 70%);
+    top: -200px; right: -200px;
+    pointer-events: none;
+    z-index: 0;
+  }
+ 
+  .glow-blob2 {
+    position: fixed;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,255,0.06) 0%, transparent 70%);
+    bottom: -150px; left: -150px;
+    pointer-events: none;
+    z-index: 0;
+  }
+ 
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+ 
+  /* Header */
+  header {
+    padding: 48px 0 40px;
+    text-align: center;
+  }
+ 
+  .logo {
+    font-family: var(--sans);
+    font-weight: 800;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, var(--accent), var(--accent3), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+ 
+  .logo span { display: inline-block; }
+ 
+  .tagline {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    margin-top: 8px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+ 
+  /* Tab switcher */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 4px;
+    margin: 0 auto 36px;
+    width: fit-content;
+  }
+ 
+  .tab-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 10px 28px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+ 
+  .tab-btn.active {
+    background: var(--card);
+    color: var(--text);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+ 
+  .tab-btn .icon { font-size: 1rem; }
+ 
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+ 
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.4;
+  }
+ 
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+ 
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    transition: border-color 0.3s;
+  }
+ 
+  .stat-box.highlight { border-color: var(--accent); }
+  .stat-box.highlight .stat-val { color: var(--accent); }
+ 
+  .stat-val {
+    font-family: var(--mono);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    display: block;
+    transition: all 0.3s;
+  }
+ 
+  .stat-label {
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+    display: block;
+    font-family: var(--mono);
+  }
+ 
+  /* Passage */
+  .passage-wrap {
+    position: relative;
+    margin-bottom: 20px;
+  }
+ 
+  .passage-label {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: var(--mono);
+    margin-bottom: 10px;
+  }
+ 
+  #passage-display {
+    font-family: var(--mono);
+    font-size: 1.05rem;
+    line-height: 1.9;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    user-select: none;
+    letter-spacing: 0.3px;
+    min-height: 100px;
+  }
+ 
+  #passage-display .correct { color: var(--green); }
+  #passage-display .wrong { color: var(--red); background: rgba(255,71,87,0.12); border-radius: 2px; }
+  #passage-display .cursor { 
+    border-left: 2px solid var(--accent);
+    animation: blink 1s step-end infinite;
+    margin-left: -1px;
+  }
+ 
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+ 
+  /* Typing input */
+  #typing-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 1rem;
+    padding: 14px 20px;
+    resize: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    height: 90px;
+    line-height: 1.6;
+  }
+ 
+  #typing-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,229,255,0.08);
+  }
+ 
+  #typing-input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+ 
+  /* Timer bar */
+  .timer-wrap {
+    margin: 16px 0;
+  }
+ 
+  .timer-bar-bg {
+    height: 4px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+ 
+  .timer-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    border-radius: 99px;
+    transition: width 1s linear, background 0.5s;
+    transform-origin: left;
+  }
+ 
+  .timer-bar-fill.warn { background: linear-gradient(90deg, var(--yellow), var(--red)); }
+ 
+  .timer-text {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+ 
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+ 
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+ 
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent3), var(--accent));
+    color: #000;
+  }
+ 
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0,229,255,0.3);
+  }
+ 
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+ 
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+ 
+  .btn-danger {
+    background: rgba(255,71,87,0.12);
+    color: var(--red);
+    border: 1px solid rgba(255,71,87,0.3);
+  }
+ 
+  .btn-danger:hover { background: rgba(255,71,87,0.2); }
+ 
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+ 
+  /* Duration chips */
+  .duration-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    align-items: center;
+  }
+ 
+  .duration-label {
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: var(--mono);
+    margin-right: 4px;
+  }
+ 
+  .chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+ 
+  .chip.active, .chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+ 
+  /* Speaking section */
+  #speaking-panel { display: none; }
+ 
+  .mic-btn {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, var(--accent3), var(--accent));
+    color: #000;
+    font-size: 1.8rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    box-shadow: 0 0 30px rgba(0,229,255,0.2);
+  }
+ 
+  .mic-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 40px rgba(0,229,255,0.4);
+  }
+ 
+  .mic-btn.recording {
+    background: linear-gradient(135deg, var(--red), var(--accent2));
+    animation: pulse-ring 1.5s ease-out infinite;
+  }
+ 
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(255,60,172,0.5); }
+    70% { box-shadow: 0 0 0 20px rgba(255,60,172,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,60,172,0); }
+  }
+ 
+  .mic-center {
+    text-align: center;
+    padding: 12px 0 24px;
+  }
+ 
+  .mic-status {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 12px;
+    letter-spacing: 1px;
+  }
+ 
+  .mic-status.active { color: var(--red); }
+ 
+  #transcript-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    line-height: 1.8;
+    min-height: 100px;
+    color: var(--muted);
+    transition: border-color 0.3s;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+ 
+  #transcript-box.active { 
+    border-color: var(--accent2);
+    color: var(--text);
+  }
+ 
+  .transcript-label {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: var(--mono);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+ 
+  /* Results popup */
+  .result-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+ 
+  .result-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+ 
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 40px;
+    max-width: 480px;
+    width: 90%;
+    text-align: center;
+    transform: scale(0.9) translateY(20px);
+    transition: transform 0.3s;
+    position: relative;
+  }
+ 
+  .result-overlay.show .result-card {
+    transform: scale(1) translateY(0);
+  }
+ 
+  .result-title {
+    font-family: var(--sans);
+    font-weight: 800;
+    font-size: 1.6rem;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+ 
+  .result-wpm {
+    font-family: var(--mono);
+    font-size: 4rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    margin: 20px 0 4px;
+  }
+ 
+  .result-wpm-label {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+ 
+  .result-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 24px 0;
+  }
+ 
+  .result-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+ 
+  .result-stat .val {
+    font-family: var(--mono);
+    font-size: 1.4rem;
+    font-weight: 700;
+    display: block;
+  }
+ 
+  .result-stat .lbl {
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+ 
+  .rank-badge {
+    display: inline-block;
+    padding: 6px 20px;
+    border-radius: 99px;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 8px 0 20px;
+  }
+ 
+  .rank-beginner { background: rgba(107,107,128,0.2); color: var(--muted); border: 1px solid var(--border); }
+  .rank-average  { background: rgba(0,229,255,0.1); color: var(--accent); border: 1px solid rgba(0,229,255,0.3); }
+  .rank-fast     { background: rgba(0,255,157,0.1); color: var(--green); border: 1px solid rgba(0,255,157,0.3); }
+  .rank-elite    { background: rgba(255,214,0,0.1); color: var(--yellow); border: 1px solid rgba(255,214,0,0.3); }
+ 
+  /* Waveform */
+  .waveform {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 40px;
+    margin: 12px 0;
+  }
+ 
+  .wave-bar {
+    width: 3px;
+    height: 4px;
+    background: var(--accent2);
+    border-radius: 99px;
+    transition: height 0.1s;
+  }
+ 
+  .recording .wave-bar:nth-child(odd)  { animation: wave-a 0.6s ease-in-out infinite alternate; }
+  .recording .wave-bar:nth-child(even) { animation: wave-b 0.5s ease-in-out infinite alternate; }
+ 
+  @keyframes wave-a {
+    from { height: 4px; }
+    to   { height: 30px; }
+  }
+  @keyframes wave-b {
+    from { height: 4px; }
+    to   { height: 20px; }
+  }
+ 
+  /* Difficulty row */
+  .diff-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    align-items: center;
+  }
+ 
+  /* No speech API warning */
+  .warn-box {
+    background: rgba(255,214,0,0.07);
+    border: 1px solid rgba(255,214,0,0.25);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--yellow);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+ 
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+ 
+  @media (max-width: 600px) {
+    .card { padding: 20px; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .result-wpm { font-size: 3rem; }
+    .btn-row { flex-direction: column; }
+    .btn { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<div class="glow-blob2"></div>
+<div class="wrapper">
+ 
+  <header>
+    <div class="logo">⚡ SpeedForge</div>
+    <p class="tagline">// measure your speed · dominate your craft</p>
+  </header>
+ 
+  <!-- Tabs -->
+  <div class="tabs" style="display:flex; justify-content:center;">
+    <button class="tab-btn active" onclick="switchTab('typing')" id="tab-typing">
+      <span class="icon">⌨️</span> Typing Speed
+    </button>
+    <button class="tab-btn" onclick="switchTab('speaking')" id="tab-speaking">
+      <span class="icon">🎙️</span> Speaking Speed
+    </button>
+  </div>
+ 
+  <!-- ───────── TYPING PANEL ───────── -->
+  <div id="typing-panel">
+    <div class="card">
+ 
+      <div class="stats-row">
+        <div class="stat-box highlight">
+          <span class="stat-val" id="t-wpm">0</span>
+          <span class="stat-label">WPM</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-val" id="t-cpm">0</span>
+          <span class="stat-label">CPM</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-val" id="t-acc">—</span>
+          <span class="stat-label">Accuracy</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-val" id="t-errors">0</span>
+          <span class="stat-label">Errors</span>
+        </div>
+      </div>
+ 
+      <!-- Duration -->
+      <div class="duration-chips">
+        <span class="duration-label">Duration:</span>
+        <span class="chip active" data-dur="30" onclick="setDuration(30,this)">30s</span>
+        <span class="chip" data-dur="60" onclick="setDuration(60,this)">1 min</span>
+        <span class="chip" data-dur="120" onclick="setDuration(120,this)">2 min</span>
+        <span class="chip" data-dur="180" onclick="setDuration(180,this)">3 min</span>
+      </div>
+ 
+      <!-- Difficulty -->
+      <div class="diff-row">
+        <span class="duration-label">Difficulty:</span>
+        <span class="chip active" data-diff="easy" onclick="setDiff('easy',this)">Easy</span>
+        <span class="chip" data-diff="medium" onclick="setDiff('medium',this)">Medium</span>
+        <span class="chip" data-diff="hard" onclick="setDiff('hard',this)">Hard</span>
+      </div>
+ 
+      <!-- Passage display -->
+      <div class="passage-label">// passage to type</div>
+      <div class="passage-wrap">
+        <div id="passage-display">Press <strong style="color:var(--accent)">Start</strong> to begin your test.</div>
+      </div>
+ 
+      <!-- Timer bar -->
+      <div class="timer-wrap">
+        <div class="timer-bar-bg">
+          <div class="timer-bar-fill" id="t-bar"></div>
+        </div>
+        <div class="timer-text">
+          <span id="t-elapsed">0s elapsed</span>
+          <span id="t-remain">—</span>
+        </div>
+      </div>
+ 
+      <!-- Input -->
+      <textarea id="typing-input" placeholder="Start typing here after clicking Start..." disabled spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+ 
+      <!-- Buttons -->
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-start-type" onclick="startTyping()">▶ Start</button>
+        <button class="btn btn-secondary" id="btn-reset-type" onclick="resetTyping()">↺ Reset</button>
+        <button class="btn btn-secondary" onclick="newPassage()">↻ New Passage</button>
+      </div>
+ 
+    </div>
+  </div>
+ 
+  <!-- ───────── SPEAKING PANEL ───────── -->
+  <div id="speaking-panel">
+    <div class="card">
+ 
+      <div class="stats-row">
+        <div class="stat-box highlight">
+          <span class="stat-val" id="s-wpm">0</span>
+          <span class="stat-label">WPM</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-val" id="s-words">0</span>
+          <span class="stat-label">Words</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-val" id="s-time">0s</span>
+          <span class="stat-label">Duration</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-val" id="s-chars">0</span>
+          <span class="stat-label">Characters</span>
+        </div>
+      </div>
+ 
+      <!-- Passage display -->
+      <div class="passage-label">// passage to speak</div>
+      <div class="passage-wrap">
+        <div id="speaking-passage">Press <strong style="color:var(--accent)">Start Speaking</strong> to begin your test.</div>
+      </div>
+ 
+      <!-- Mic -->
+      <div class="mic-center">
+        <button class="mic-btn" id="mic-btn" onclick="toggleSpeaking()">🎙️</button>
+        <div class="waveform" id="waveform">
+          <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+          <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+          <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+          <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+        </div>
+        <div class="mic-status" id="mic-status">Click the mic to start speaking</div>
+      </div>
+ 
+      <!-- Transcript -->
+      <div class="transcript-label">
+        <span>// live transcript</span>
+        <span id="s-live-timer" style="color:var(--accent); font-size:0.85rem; font-family:var(--mono)"></span>
+      </div>
+      <div id="transcript-box">Your spoken words will appear here in real-time...</div>
+ 
+      <!-- Buttons -->
+      <div class="btn-row" style="margin-top:20px;">
+        <button class="btn btn-danger" id="btn-reset-speak" onclick="resetSpeaking()">↺ Reset</button>
+        <button class="btn btn-secondary" onclick="copyTranscript()">⧉ Copy Transcript</button>
+      </div>
+ 
+    </div>
+  </div>
+ 
+</div><!-- /wrapper -->
+ 
+<!-- Result overlay -->
+<div class="result-overlay" id="result-overlay" onclick="closeResult(event)">
+  <div class="result-card" id="result-card">
+    <div class="result-title">🏁 Test Complete!</div>
+    <div class="result-wpm" id="r-wpm">—</div>
+    <div class="result-wpm-label">WORDS PER MINUTE</div>
+    <div id="r-rank" class="rank-badge rank-average">Average</div>
+    <div class="result-stats">
+      <div class="result-stat">
+        <span class="val" id="r-cpm">—</span>
+        <span class="lbl">CPM</span>
+      </div>
+      <div class="result-stat">
+        <span class="val" id="r-acc">—</span>
+        <span class="lbl">Accuracy</span>
+      </div>
+      <div class="result-stat">
+        <span class="val" id="r-correct">—</span>
+        <span class="lbl">Correct</span>
+      </div>
+      <div class="result-stat">
+        <span class="val" id="r-errors">—</span>
+        <span class="lbl">Errors</span>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="margin:0 auto;" onclick="closeResult()">↺ Try Again</button>
+  </div>
+</div>
+ 
+<script>
+// ─── PASSAGES ──────────────────────────────────────────────────────────────
+const PASSAGES = {
+  easy: [
+    "The sun rises in the east and sets in the west, painting the sky with vibrant colors each morning. Birds chirp melodiously as they greet the new day, and dew glistens on the grass like tiny diamonds. People around the world wake up to start their routines, some heading to work, others to school or play. The air is fresh and crisp, carrying the scent of blooming flowers and morning coffee. Children laugh and play in parks, while adults sip their drinks and plan their day. Nature awakens slowly but surely, reminding us of the beauty in simple beginnings. Every sunrise brings hope and renewal, a chance to begin anew. The world turns steadily, and with it, opportunities unfold. Embrace the light and let it guide your path through the day ahead.",
+    "Good habits form the foundation of a fulfilling life, built one small action at a time. Drinking plenty of water keeps the body hydrated and energized throughout the day. Sleeping well ensures the mind stays sharp and focused on important tasks. Moving the body regularly, whether through walking, running, or yoga, strengthens muscles and boosts mood. Eating nutritious foods fuels the body properly, providing the energy needed for daily activities. Reading books expands knowledge and sparks imagination in wonderful ways. Practicing gratitude daily shifts perspective to appreciate life's blessings. These habits compound over time, creating lasting positive change. Consistency is key, as small efforts add up to remarkable results. Start today and watch your life transform gradually but surely.",
+    "A dog truly is man's best friend, offering unconditional love and companionship. Their wagging tails and happy barks bring joy to even the gloomiest days. Loyal beyond measure, they stand by their owners through thick and thin. Playful and energetic, they encourage outdoor activities and exercise. Their soft fur and warm cuddles provide comfort during stressful times. Training them builds a bond based on trust and mutual respect. Different breeds offer unique personalities, from calm and gentle to adventurous and bold. Caring for a pet teaches responsibility and patience in valuable ways. The presence of a dog can reduce stress and increase overall happiness. In return, they ask only for love, food, and a little attention each day.",
+    "Reading books opens doors to new worlds and expands the horizons of the mind. Even dedicating just ten minutes a day accumulates into hours of learning over weeks. Fiction transports readers to distant lands and alternate realities. Non-fiction provides knowledge about science, history, and human behavior. Biographies inspire by showing the journeys of remarkable individuals. Self-help books offer tools for personal growth and improvement. Poetry touches the soul with beautiful language and imagery. Mysteries keep readers engaged with suspenseful plots and twists. The act of reading improves focus, vocabulary, and empathy. Start with a book that interests you and let the adventure begin. The benefits extend far beyond the pages, enriching life in countless ways.",
+    "The ocean covers most of our planet and holds countless mysteries beneath its waves. Scientists estimate we've explored less than twenty percent of its vast depths. Strange creatures dwell in the deep sea, adapted to extreme pressure and darkness. Coral reefs teem with colorful fish and intricate ecosystems. Waves crash against shores, shaping coastlines over centuries. The ocean regulates Earth's climate and produces much of our oxygen. Ancient shipwrecks lie hidden on the ocean floor, telling stories of the past. Marine life includes everything from microscopic plankton to massive whales. Protecting oceans is crucial for the health of our planet. Exploring the sea continues to reveal new discoveries and wonders. The ocean's beauty and power inspire awe in all who behold it.",
+  ],
+  medium: [
+    "Discipline represents the bridge between goals and accomplishment, requiring consistent choices. It involves selecting long-term satisfaction over immediate gratification every single day. The path to mastery demands daily practice and unwavering commitment to improvement. Motivation may fade, but discipline ensures progress continues regardless. Setting clear goals provides direction, while breaking them into small steps makes them achievable. Tracking progress keeps motivation high and adjustments possible when needed. Surrounding yourself with supportive people strengthens resolve during challenging times. Learning from setbacks builds resilience and wisdom for future endeavors. Discipline creates freedom by removing the burden of constant decision-making. Ultimately, it transforms potential into tangible results that last a lifetime.",
+    "Productivity transcends mere busyness, focusing instead on meaningful work done efficiently. Prioritization separates the essential from the trivial, ensuring time serves your goals. Time blocking allocates specific periods for different types of work, reducing context switching. The Pareto Principle suggests eighty percent of results come from twenty percent of efforts. Eliminating distractions creates space for deep, focused work that produces quality outcomes. Regular breaks prevent burnout and maintain mental sharpness throughout the day. Delegation frees up time for high-value activities requiring your unique skills. Technology serves productivity when used intentionally, not as a constant distraction. Measuring outcomes rather than inputs provides clear feedback on effectiveness. Sustainable productivity balances achievement with well-being and personal fulfillment.",
+    "The internet revolutionized information access, creating both opportunities and challenges. Attention became the most valuable currency in this digital age. Every app and website competes for limited hours in each person's day. Algorithms curate content based on past behavior, creating personalized bubbles. Social media connects people globally while sometimes amplifying division. Online learning democratized education, making knowledge accessible worldwide. Privacy concerns arise as personal data fuels targeted advertising. Digital literacy becomes essential for navigating this complex landscape. The internet accelerates innovation while raising ethical questions about technology's role. Balancing connectivity with mindfulness helps maintain healthy digital habits. The future will likely bring even more profound changes to how we live and work.",
+    "Compound interest works wonders whether applied to finances, skills, or relationships. Small, consistent investments grow exponentially over time through compounding effects. In finance, it turns modest savings into substantial wealth across decades. Skill development compounds as basic knowledge builds upon itself progressively. Relationships deepen through repeated positive interactions that strengthen bonds. The key is starting early and maintaining consistency despite slow initial progress. Patience becomes crucial as visible results often take time to appear. Regular review and adjustment ensure continued growth in the right direction. Compound interest rewards long-term thinking over short-term gains. Understanding this principle transforms how we approach goals and investments. The magic happens gradually, then suddenly, creating remarkable outcomes.",
+    "Mental models serve as thinking frameworks for understanding complex situations clearly. Diverse models provide multiple perspectives on the same problem, improving judgment. The map-terrain relation reminds us that all models simplify reality to some degree. First principles thinking breaks problems down to fundamental truths for innovative solutions. Circle of competence defines areas where expertise provides reliable insights. Second-order thinking considers long-term consequences beyond immediate effects. Probabilistic thinking deals with uncertainty by considering likelihoods rather than certainties. Inversion solves problems by considering what could go wrong and avoiding those outcomes. Mental models combine to create sophisticated approaches to decision-making. Continuously expanding your model collection improves thinking quality over time. Effective thinking becomes a learnable skill through deliberate practice and study.",
+  ],
+  hard: [
+    "Epistemological humility acknowledges knowledge limitations while pursuing rigorous inquiry. True expertise reveals how much remains unknown, creating intellectual modesty. The Dunning-Kruger effect demonstrates how incompetence masks itself as confidence. Bayesian reasoning updates beliefs based on new evidence systematically. Cognitive biases distort thinking in predictable ways across all humans. Scientific method provides structured approach to knowledge acquisition and testing. Peer review ensures claims withstand scrutiny from knowledgeable others. Interdisciplinary approaches combine insights from multiple fields for comprehensive understanding. Historical context reveals how current knowledge built upon previous discoveries. Paradigm shifts revolutionize understanding when anomalies accumulate sufficiently. Intellectual honesty requires questioning assumptions and following evidence wherever it leads.",
+    "Modern bureaucracies often prioritize procedural compliance over substantive outcomes. Parkinson's Law suggests work expands to fill available time regardless of necessity. Goodhart's Law states measures become targets, distorting original objectives. Principal-agent problems arise when incentives misalign between actors and overseers. Organizational silos create communication barriers and duplicated efforts. Hierarchical structures balance coordination benefits against decision-making delays. Institutional memory preserves knowledge while potentially resisting necessary change. Regulatory capture occurs when regulated industries influence their regulators. Administrative overhead consumes resources intended for core mission activities. Reform efforts face resistance from entrenched interests and established processes. Understanding bureaucratic dynamics proves essential for effective organizational management.",
+    "Quantum entanglement correlates particles instantaneously across vast distances. Bell's theorem proved local hidden variable theories incompatible with quantum predictions. EPR paradox challenged classical intuitions about reality and measurement. Decoherence explains transition from quantum to classical behavior through environmental interaction. Quantum computing leverages superposition and entanglement for exponential processing power. Uncertainty principle limits simultaneous measurement precision of conjugate variables. Wave-particle duality demonstrates matter and energy exhibit both particle and wave properties. Quantum tunneling allows particles to pass through energy barriers classically forbidden. Many-worlds interpretation suggests all possible outcomes occur in parallel universes. Copenhagen interpretation emphasizes measurement's role in collapsing quantum wave functions.",
+    "Husserl's phenomenological reduction brackets empirical assumptions to study consciousness. Intentionality describes consciousness as always directed toward objects or states. Noema represents the object as experienced within consciousness. Noesis constitutes the subjective act of experiencing that object. Transcendental ego provides unified perspective across conscious experiences. Lifeworld encompasses pre-reflective, taken-for-granted background of everyday experience. Eidetic reduction seeks essential structures underlying particular experiences. Phenomenological method aims at describing rather than explaining conscious experience. Intersubjectivity bridges individual consciousness through shared cultural meanings. Existential phenomenology extends analysis to questions of being and authenticity. Phenomenology provides rigorous method for studying subjective experience scientifically.",
+    "Cryptocurrency protocols achieve Byzantine fault tolerance through distributed consensus. Proof-of-work requires computational work to validate transactions and blocks. Proof-of-stake selects validators based on cryptocurrency holdings and age. Cryptographic hash functions ensure data integrity and enable Merkle tree structures. Public-key cryptography enables secure transaction signing without central authority. Distributed ledgers maintain transaction history across multiple nodes. Smart contracts execute automatically when predetermined conditions are met. Token economics design incentive structures for network participation. Scalability challenges arise as transaction volumes increase significantly. Layer 2 solutions like state channels and sidechains address scalability limitations. Decentralized finance applications build complex financial instruments on blockchain foundations.",
+  ],
+};
+ 
+// ─── TYPING STATE ─────────────────────────────────────────────────────────
+let typingState = {
+  passage: '',
+  timer: null,
+  duration: 30,
+  remaining: 30,
+  started: false,
+  finished: false,
+  startTime: null,
+  correctChars: 0,
+  wrongChars: 0,
+  difficulty: 'easy',
+};
+ 
+function setDuration(d, el) {
+  if (typingState.started) return;
+  typingState.duration = d;
+  typingState.remaining = d;
+  document.querySelectorAll('.duration-chips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  updateTimerBar(d, d);
+  document.getElementById('t-remain').textContent = d + 's remaining';
+}
+ 
+function setDiff(d, el) {
+  if (typingState.started) return;
+  typingState.difficulty = d;
+  document.querySelectorAll('.diff-row .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  newPassage();
+}
+ 
+function newPassage() {
+  const pool = PASSAGES[typingState.difficulty];
+  typingState.passage = pool[Math.floor(Math.random() * pool.length)];
+  renderPassage(-1);
+}
+ 
+function newSpeakingPassage() {
+  const pool = PASSAGES[typingState.difficulty];
+  speakState.passage = pool[Math.floor(Math.random() * pool.length)];
+  document.getElementById('speaking-passage').textContent = speakState.passage;
+}
+ 
+function renderPassage(cursorPos) {
+  const p = typingState.passage;
+  const typed = document.getElementById('typing-input').value;
+  let html = '';
+  for (let i = 0; i < p.length; i++) {
+    if (i < typed.length) {
+      html += typed[i] === p[i]
+        ? `<span class="correct">${esc(p[i])}</span>`
+        : `<span class="wrong">${esc(p[i])}</span>`;
+    } else if (i === typed.length && typingState.started && !typingState.finished) {
+      html += `<span class="cursor">${esc(p[i])}</span>`;
+    } else {
+      html += `<span>${esc(p[i])}</span>`;
+    }
+  }
+  document.getElementById('passage-display').innerHTML = html;
+}
+ 
+function esc(ch) {
+  if (ch === '<') return '&lt;';
+  if (ch === '>') return '&gt;';
+  if (ch === '&') return '&amp;';
+  if (ch === ' ') return ' ';
+  return ch;
+}
+ 
+function startTyping() {
+  if (typingState.started) return;
+  if (!typingState.passage) newPassage();
+  typingState.started = true;
+  typingState.finished = false;
+  typingState.remaining = typingState.duration;
+ 
+  const input = document.getElementById('typing-input');
+  input.disabled = false;
+  input.value = '';
+  input.focus();
+  document.getElementById('btn-start-type').disabled = true;
+ 
+  renderPassage(0);
+}
+ 
+function updateTimerBar(remaining, total) {
+  const pct = (remaining / total) * 100;
+  const bar = document.getElementById('t-bar');
+  bar.style.width = pct + '%';
+  if (pct < 25) bar.classList.add('warn');
+  else bar.classList.remove('warn');
+}
+ 
+document.getElementById('typing-input').addEventListener('input', function() {
+  if (!typingState.started || typingState.finished) return;
+ 
+  if (!typingState.startTime) {
+    typingState.startTime = Date.now();
+    typingState.timer = setInterval(() => {
+      typingState.remaining--;
+      const elapsed = typingState.duration - typingState.remaining;
+      updateTimerBar(typingState.remaining, typingState.duration);
+      document.getElementById('t-elapsed').textContent = elapsed + 's elapsed';
+      document.getElementById('t-remain').textContent = typingState.remaining + 's remaining';
+      if (typingState.remaining <= 0) finishTyping();
+    }, 1000);
+  }
+ 
+  const typed = this.value;
+  const passage = typingState.passage;
+ 
+  let correct = 0, wrong = 0;
+  for (let i = 0; i < typed.length; i++) {
+    if (i < passage.length) {
+      typed[i] === passage[i] ? correct++ : wrong++;
+    }
+  }
+  typingState.correctChars = correct;
+  typingState.wrongChars = wrong;
+ 
+  const elapsed = (Date.now() - typingState.startTime) / 60000;
+  const wpm = elapsed > 0 ? Math.round((correct / 5) / elapsed) : 0;
+  const cpm = elapsed > 0 ? Math.round(correct / elapsed) : 0;
+  const acc = typed.length > 0 ? Math.round((correct / typed.length) * 100) : 0;
+ 
+  document.getElementById('t-wpm').textContent = wpm;
+  document.getElementById('t-cpm').textContent = cpm;
+  document.getElementById('t-acc').textContent = acc + '%';
+  document.getElementById('t-errors').textContent = wrong;
+ 
+  renderPassage(typed.length);
+ 
+  // Auto-finish if passage completed
+  if (typed.length >= passage.length) finishTyping();
+});
+ 
+function finishTyping() {
+  clearInterval(typingState.timer);
+  typingState.finished = true;
+  typingState.started = false;
+  document.getElementById('typing-input').disabled = true;
+  document.getElementById('btn-start-type').disabled = false;
+ 
+  const wpmEl = document.getElementById('t-wpm').textContent;
+  const cpmEl = document.getElementById('t-cpm').textContent;
+  const accEl = document.getElementById('t-acc').textContent;
+  const errEl = document.getElementById('t-errors').textContent;
+ 
+  const wpm = parseInt(wpmEl) || 0;
+  const rank = getRank(wpm);
+ 
+  document.getElementById('r-wpm').textContent = wpm;
+  document.getElementById('r-cpm').textContent = cpmEl === '0' ? '—' : cpmEl;
+  document.getElementById('r-acc').textContent = accEl === '—' ? '—' : accEl;
+  document.getElementById('r-correct').textContent = typingState.correctChars;
+  document.getElementById('r-errors').textContent = errEl;
+ 
+  const rankEl = document.getElementById('r-rank');
+  rankEl.textContent = rank.label;
+  rankEl.className = 'rank-badge ' + rank.cls;
+ 
+  document.getElementById('result-overlay').classList.add('show');
+}
+ 
+function getRank(wpm) {
+  if (wpm < 30)  return { label: '🐌 Beginner', cls: 'rank-beginner' };
+  if (wpm < 60)  return { label: '👍 Average', cls: 'rank-average' };
+  if (wpm < 90)  return { label: '🚀 Fast', cls: 'rank-fast' };
+  return             { label: '⚡ Elite', cls: 'rank-elite' };
+}
+ 
+function resetTyping() {
+  clearInterval(typingState.timer);
+  typingState.started = false;
+  typingState.finished = false;
+  typingState.startTime = null;
+  typingState.correctChars = 0;
+  typingState.wrongChars = 0;
+ 
+  const input = document.getElementById('typing-input');
+  input.disabled = true;
+  input.value = '';
+  document.getElementById('btn-start-type').disabled = false;
+  document.getElementById('t-wpm').textContent = '0';
+  document.getElementById('t-cpm').textContent = '0';
+  document.getElementById('t-acc').textContent = '—';
+  document.getElementById('t-errors').textContent = '0';
+  document.getElementById('t-elapsed').textContent = '0s elapsed';
+  document.getElementById('t-remain').textContent = '—';
+  updateTimerBar(typingState.duration, typingState.duration);
+  newPassage();
+}
+ 
+function closeResult(e) {
+  if (e && e.target !== document.getElementById('result-overlay')) return;
+  document.getElementById('result-overlay').classList.remove('show');
+  resetTyping();
+}
+ 
+// ─── SPEAKING STATE ────────────────────────────────────────────────────────
+let speakState = {
+  recognition: null,
+  recording: false,
+  startTime: null,
+  timer: null,
+  transcript: '',
+  interimTranscript: '',
+  wordCount: 0,
+  charCount: 0,
+  passage: '',
+};
+ 
+const hasSpeech = ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
+ 
+if (!hasSpeech) {
+  const warn = document.createElement('div');
+  warn.className = 'warn-box';
+  warn.innerHTML = '⚠️ <strong>Note:</strong> Your browser does not support the Web Speech API.<br>Please use Google Chrome or Microsoft Edge for the speaking speed test.';
+  document.getElementById('speaking-panel').querySelector('.card').prepend(warn);
+}
+ 
+function setupRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  speakState.recognition = new SR();
+  speakState.recognition.continuous = true;
+  speakState.recognition.interimResults = true;
+  speakState.recognition.lang = 'en-US';
+ 
+  speakState.recognition.onresult = (e) => {
+    let interim = '';
+    let final = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) final += t + ' ';
+      else interim += t;
+    }
+    if (final) {
+      speakState.transcript += final;
+    }
+    speakState.interimTranscript = interim;
+    speakState.wordCount = (speakState.transcript + interim).trim().split(/\s+/).filter(Boolean).length;
+    speakState.charCount = (speakState.transcript + interim).replace(/\s+/g, '').length;
+ 
+    if (speakState.recording && !speakState.startTime) {
+      speakState.startTime = Date.now();
+      speakState.timer = setInterval(() => {
+        const secs = Math.floor((Date.now() - speakState.startTime) / 1000);
+        document.getElementById('s-time').textContent = secs + 's';
+        document.getElementById('s-live-timer').textContent = formatTime(secs);
+        updateSpeakStats();
+      }, 500);
+    }
+ 
+    const display = speakState.transcript + (interim ? `<em style="color:var(--muted)">${interim}</em>` : '');
+    document.getElementById('transcript-box').innerHTML = display || 'Speak now...';
+    updateSpeakStats();
+  };
+ 
+  speakState.recognition.onerror = (e) => {
+    if (e.error !== 'no-speech') {
+      document.getElementById('mic-status').textContent = 'Error: ' + e.error;
+    }
+  };
+ 
+  speakState.recognition.onend = () => {
+    if (speakState.recording) speakState.recognition.start();
+  };
+}
+ 
+function toggleSpeaking() {
+  if (!hasSpeech) return;
+  speakState.recording ? stopSpeaking() : startSpeaking();
+}
+ 
+function startSpeaking() {
+  setupRecognition();
+  speakState.recording = true;
+ 
+  speakState.recognition.start();
+ 
+  const micBtn = document.getElementById('mic-btn');
+  micBtn.classList.add('recording');
+  micBtn.textContent = '⏹';
+  document.getElementById('waveform').classList.add('recording');
+  const statusEl = document.getElementById('mic-status');
+  statusEl.textContent = '● Recording... click to stop';
+  statusEl.classList.add('active');
+  document.getElementById('transcript-box').classList.add('active');
+}
+ 
+function stopSpeaking() {
+  speakState.recording = false;
+  clearInterval(speakState.timer);
+  speakState.recognition.stop();
+ 
+  const micBtn = document.getElementById('mic-btn');
+  micBtn.classList.remove('recording');
+  micBtn.textContent = '🎙️';
+  document.getElementById('waveform').classList.remove('recording');
+  const statusEl = document.getElementById('mic-status');
+  statusEl.textContent = 'Recording stopped. Click to resume.';
+  statusEl.classList.remove('active');
+ 
+  updateSpeakStats();
+}
+ 
+function updateSpeakStats() {
+  const elapsed = speakState.startTime ? (Date.now() - speakState.startTime) / 60000 : 0;
+  const wpm = elapsed > 0.02 ? Math.round(speakState.wordCount / elapsed) : 0;
+  document.getElementById('s-wpm').textContent = wpm;
+  document.getElementById('s-words').textContent = speakState.wordCount;
+  document.getElementById('s-chars').textContent = speakState.charCount;
+}
+ 
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return m > 0 ? `${m}m ${sec}s` : `${sec}s`;
+}
+ 
+function resetSpeaking() {
+  if (speakState.recording) stopSpeaking();
+  speakState.transcript = '';
+  speakState.interimTranscript = '';
+  speakState.wordCount = 0;
+  speakState.charCount = 0;
+  speakState.startTime = null;
+  document.getElementById('transcript-box').textContent = 'Your spoken words will appear here in real-time...';
+  document.getElementById('transcript-box').classList.remove('active');
+  document.getElementById('s-wpm').textContent = '0';
+  document.getElementById('s-words').textContent = '0';
+  document.getElementById('s-time').textContent = '0s';
+  document.getElementById('s-chars').textContent = '0';
+  document.getElementById('s-live-timer').textContent = '';
+  document.getElementById('mic-status').textContent = 'Click the mic to start speaking';
+  document.getElementById('mic-btn').textContent = '🎙️';
+}
+ 
+function copyTranscript() {
+  const text = speakState.transcript.trim();
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => btn.textContent = '⧉ Copy Transcript', 1500);
+  });
+}
+ 
+// ─── TAB SWITCHING ─────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.getElementById('typing-panel').style.display  = tab === 'typing'   ? 'block' : 'none';
+  document.getElementById('speaking-panel').style.display = tab === 'speaking' ? 'block' : 'none';
+  document.getElementById('tab-typing').classList.toggle('active', tab === 'typing');
+  document.getElementById('tab-speaking').classList.toggle('active', tab === 'speaking');
+  if (tab === 'speaking') newSpeakingPassage();
+  if (tab === 'typing' && speakState.recording) stopSpeaking();
+}
+ 
+// ─── INIT ─────────────────────────────────────────────────────────────────
+newPassage();
+updateTimerBar(30, 30);
+document.getElementById('t-remain').textContent = '30s remaining';
+</script>
+</body>
+</html>
+ 
